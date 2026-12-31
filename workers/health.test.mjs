@@ -43,7 +43,7 @@ test('/health solo permite GET', async () => {
 test('una configuración ausente o inválida devuelve 503 sin detalles', async () => {
   const valid = bindings('prod');
   for (const env of [
-    bindings('staging'), bindings(undefined), undefined,
+    bindings('local'), bindings('staging'), bindings(undefined), undefined,
     { ...valid, DB: undefined }, { ...valid, DB: {} }, { ...valid, DB: { prepare: true } },
     { ...valid, IMAGES: undefined }, { ...valid, IMAGES: {} }, { ...valid, IMAGES: { head: true } },
   ]) {

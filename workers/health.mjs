@@ -1,4 +1,4 @@
-export default {
+export const createHealthWorker = (environments) => ({
   fetch(request, env) {
     const headers = { 'Cache-Control': 'no-store' };
     if (new URL(request.url).pathname !== '/health') {
@@ -10,7 +10,7 @@ export default {
 
     const environment = env?.ENVIRONMENT;
     if (
-      (environment !== 'dev' && environment !== 'prod') ||
+      !environments.includes(environment) ||
       typeof env.DB?.prepare !== 'function' ||
       typeof env.IMAGES?.head !== 'function'
     ) {
@@ -19,4 +19,6 @@ export default {
 
     return Response.json({ status: 'ok', environment }, { headers });
   },
-};
+});
+
+export default createHealthWorker(['dev', 'prod']);

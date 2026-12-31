@@ -1,0 +1,66 @@
+@if (!authorized()) {
+  <section class="content" aria-live="polite">
+    <h1>Acceso privado</h1>
+    <p>Necesitas conexión y una sesión válida para abrir el cuaderno.</p>
+    <a href="/?ngsw-bypass=true">Volver a entrar</a>
+  </section>
+} @else {
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #sidenav
+    class="drawer"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [disableClose]="!isHandset()"
+  >
+    <nav class="nav" aria-label="Secciones">
+      <a
+        class="nav-link"
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeOnNavigate()"
+      >
+        <span class="nav-dot" aria-hidden="true"></span>
+        Mi Códice
+      </a>
+    </nav>
+    <p class="drawer-note">Datos ficticios de demostración. Nada se ha publicado.</p>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="bar" color="primary">
+      @if (isHandset()) {
+        <button
+          type="button"
+          mat-icon-button
+          aria-label="Abrir menú"
+          (click)="sidenav.toggle()"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+          </svg>
+        </button>
+      }
+      <a class="brand" routerLink="/" (click)="closeOnNavigate()">
+        <svg class="crest" viewBox="0 0 24 28" aria-hidden="true">
+          <path fill="#d3ad65" d="M1 1H23V15Q22 22 12 27Q2 22 1 15Z" />
+          <path fill="#10292a" d="M5 5H19V14Q19 19 12 23Q5 19 5 14Z" />
+          <path fill="#d3ad65" d="M12 5L14 12 18 13 14 15 12 21 10 15 6 13 10 12Z" />
+        </svg>
+        <span>{{ title() }}</span>
+      </a>
+      <span class="subtitle">{{ subtitle() }}</span>
+      <button type="button" mat-button (click)="logout()" style="color: inherit">Salir</button>
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <footer class="footer">
+      <span>Maqueta local · Datos ficticios · Referencias orientativas</span>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+}

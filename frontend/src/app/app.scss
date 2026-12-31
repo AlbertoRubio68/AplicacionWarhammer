@@ -1,0 +1,111 @@
+.shell {
+  display: block;
+  min-height: 100vh;
+}
+
+.drawer {
+  width: min(84vw, 280px);
+  background: var(--codex-sea);
+  color: #fff;
+  border-right: 4px double var(--codex-gold-soft);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  gap: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.nav-link:hover {
+  background: var(--codex-sea-2);
+}
+
+.nav-link.active {
+  background: var(--codex-gold);
+  color: #fff;
+}
+
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--codex-gold-soft);
+}
+
+.drawer-note {
+  margin: 18px 14px;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #e3c18a;
+  border-top: 1px solid var(--codex-gold-soft);
+}
+
+.bar {
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--codex-sea);
+  color: #fff;
+  min-height: 56px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(18px, 2.4vw, 24px);
+  color: #fff;
+  text-decoration: none;
+}
+
+.crest {
+  width: 22px;
+  flex: none;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.subtitle {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #e3c18a;
+  white-space: nowrap;
+}
+
+.content {
+  min-height: calc(100vh - 56px - 48px);
+  padding: 20px 16px 32px;
+  box-sizing: border-box;
+}
+
+.footer {
+  padding: 14px 16px;
+  font-size: 13px;
+  color: #686658;
+  border-top: 1px solid var(--codex-line);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .subtitle {
+    display: none;
+  }
+}

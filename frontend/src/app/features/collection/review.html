@@ -1,0 +1,32 @@
+<input hidden #file type="file" accept=".json,application/json" (change)="open(file)">
+<button [disabled]="busy()||!!preview()" (click)="open()">Consultar bandeja</button>
+<button [disabled]="busy()||!!preview()" (click)="file.click()">Abrir propuesta de Hermes desde archivo</button>
+@if(busy()){<span role="status">Comprobando…</span>}
+@if(error()){<p role="alert">{{error()}}</p>}
+@if(notice()){<p role="status">{{notice()}}</p>}
+@if(preview();as view){
+  @let p=view.payload;
+  <section aria-label="Propuesta privada">
+    <h2>{{p.name || 'Sin nombre'}} · {{p.guide.count}} figura(s)</h2>
+    @if(p.game){<p>{{p.game}}</p>}
+    <img alt="Referencia" [src]="view.images.get(p.frames[0].id)">
+    <p>Luz: {{p.guide.light}}</p><p>Orden: {{p.guide.order}}</p>
+    @for(note of p.guide.exceptions;track $index){<p>{{note}}</p>}
+    @for(z of p.guide.zones;track $index){
+      <h3>{{z.name}} · {{z.match}}</h3>
+      @if(z.detail){<img [alt]="'Detalle de '+z.name" [src]="view.images.get(z.detail)">}
+      <ol>@for(s of z.steps;track $index){<li>
+        <strong>{{s.phase}}</strong>
+        @for(part of s.parts;track $index){<div>{{part.drops ? part.drops+' gota(s) de ' : ''}}{{part.name}} · {{part.brand}} {{part.range}} {{part.code}} ({{part.id}})</div>}
+        <div>Dilución: {{s.dilution}}</div><p>{{s.how}}</p>
+      </li>}</ol>
+      <p>Difuminado: {{z.blend}}</p>
+    }
+    <p>Revisión: <small>{{p.revision}}</small></p>
+    @if(view.approved){<p>Ya aprobada. Puedes repetir el guardado sin duplicarla.</p>}
+    @else {<p>Solo al aprobar se enviarán la receta y las imágenes a tu Códice privado. El rechazo es definitivo.</p>}
+    <button class="primary" [disabled]="busy()||store.busy()" (click)="decide(view,'approve')">{{view.approved?'Reintentar guardado':'Aprobar y guardar'}}</button>
+    @if(!view.approved){<button [disabled]="busy()||store.busy()" (click)="decide(view,'reject')">Rechazar</button>}
+    <button [disabled]="busy()" (click)="preview.set(null)">Cerrar sin decidir</button>
+  </section>
+}
