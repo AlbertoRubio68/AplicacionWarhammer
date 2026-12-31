@@ -1,0 +1,43 @@
+<div class="head">
+  <h1 tabindex="-1">Mi Códice</h1>
+  <mat-button-toggle-group
+    [value]="store.filter()"
+    aria-label="Filtrar por estado"
+    (change)="store.setFilter($event.value)"
+  >
+    @for (f of filtros; track f.value) {
+      <mat-button-toggle [value]="f.value">{{ f.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</div>
+
+<app-review />
+@if(store.error()){<button (click)="store.refresh()">No se pudo actualizar. Reintentar</button>}
+@if(store.busy()){<p role="status">Actualizando…</p>} @else if (store.filtered().length === 0) {
+  <section class="empty" role="status">
+    <h2>No hay fichas aquí</h2>
+    <p>En esta vista aún no hay miniaturas ni unidades.</p>
+  </section>
+} @else {
+  <div class="grid">
+    @for (m of store.filtered(); track m.id) {
+      <a class="card" [routerLink]="['/miniatura', m.id]">
+        <div class="art" [style.background-color]="m.color">
+          @if(m.cover){<img loading="lazy" [src]="'/api/images/'+m.cover" alt="">} @else {<span class="art-star" aria-hidden="true">★</span>}
+        </div>
+        <div class="card-body">
+          <div class="row">
+            @if (m.game) {<span>{{ m.game }}</span>}
+            <span class="state" [class.done]="m.status === 'terminado'">
+              {{ m.status === 'terminado' ? '✓' : '◐' }} {{ estadoLabel(m.status) }}
+            </span>
+          </div>
+          <span class="title">{{ m.name || 'Sin nombre' }}</span>
+          <div class="row last">
+            <span class="unit">{{ m.guide.count>1 ? 'Unidad · '+m.guide.count+' figuras' : 'Miniatura' }}</span>
+          </div>
+        </div>
+      </a>
+    }
+  </div>
+}

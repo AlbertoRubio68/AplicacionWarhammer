@@ -1,0 +1,66 @@
+import {test,expect} from '@playwright/test';
+import {localWorker} from '../../workers/test/local.mjs';
+import {signedExample} from '../../workers/test/signed.mjs';
+import {onRequest} from '../functions/_middleware.js';
+import {createHash} from 'node:crypto';
+
+for(const channel of ['archivo','bandeja']) test(`${channel} → vista completa → decisión en Mi Códice`,async({page})=>{
+  const {file,publicDer,revise}=signedExample();
+  const env=await localWorker(publicDer);
+  try {
+    const token=await env.issue();
+    const posts:string[]=[];
+    await page.context().route('**/api/**',async route=>{
+      const req=route.request();
+      const body=req.postDataBuffer();
+      if(body) posts.push(body.toString());
+      const request=new Request(req.url(),{method:req.method(),headers:{...req.headers(),'Cf-Access-Jwt-Assertion':token},body});
+      const res=await onRequest({request,env});
+      await route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
+    });
+    await page.request.get('/fixture/owner');
+    await page.goto('/');
+    await expect(page.locator('a.card')).toHaveCount(2);
+    const input=page.locator('input[type=file]');
+    await expect(input).toHaveCount(1);
+    const open=(obj:unknown)=>input.setInputFiles({name:'propuesta.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});
+    await open({...file,payload:{...file.payload,name:'Alterado'}});
+    await expect(page.getByRole('alert')).toBeVisible();
+    expect(posts).toHaveLength(0);
+    const inbox=page.getByRole('button',{name:'Consultar bandeja'});
+    const empty=page.getByText('No hay propuestas pendientes.');
+    await inbox.click();await expect(empty).toBeVisible();
+    const slot='private/inbox/local/'+createHash('sha256').update(JSON.stringify(['codex-test','owner-test'])).digest('hex')+'.json';
+    await env.IMAGES.put(slot,JSON.stringify(file));
+    await inbox.click();
+    await expect(page.getByText('Perfila arriba.',{exact:false})).toBeVisible();
+    await expect(inbox).toBeDisabled();
+    await expect(page.locator('a.card')).toHaveCount(2);
+    await page.getByText('Cerrar sin decidir').click();
+    await inbox.click();
+    await page.getByText('Cerrar sin decidir').click();
+    const other=revise({operation:crypto.randomUUID()});
+    await open({...file,payload:other.payload,issued:other.manifest.issued,signature:other.manifest.signature});
+    await page.getByRole('button',{name:'Rechazar'}).click();
+    await expect(page.getByText('Propuesta rechazada.')).toBeVisible();
+    if(channel==='archivo') await open(file);
+    else await inbox.click();
+    const view=page.locator('app-review');
+    await expect(view).toContainText('Demo Mate A1');
+    await expect(view).toContainText('Perfila arriba.');
+    await expect(view).toContainText(file.payload.revision);
+    await expect(view.locator('img')).toHaveCount(2);
+    for(const image of await view.locator('img').all()) await expect.poll(()=>image.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    expect(posts.some(p=>/base64|guide|OCULTO/.test(p))).toBe(false);
+    await page.getByRole('button',{name:'Aprobar y guardar'}).click();
+    await expect(page.locator('a.card')).toHaveCount(3);
+    await page.reload();
+    await inbox.click();await expect(empty).toBeVisible();
+    const card=page.locator('a.card').filter({hasText:'Sin nombre'});
+    await expect(card).toHaveCount(1);
+    await card.click();
+    await expect(page.locator('.step').last()).toContainText('2 gotas de Azul');
+    expect(posts.some(p=>/OCULTO|inventario|sqlite/.test(p))).toBe(false);
+    expect(await page.evaluate(async()=> (await Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).some(r=>r.url.includes('/api/'))))).some(Boolean))).toBe(false);
+  } finally {await env.dispose();}
+});

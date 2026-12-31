@@ -1,0 +1,38 @@
+<p>Álbumes privados · {{record().manual?'Portada elegida':'Portada automática'}}</p>
+@if(record().manual){<button [disabled]="store.busy()" (click)="action('auto')">Restaurar portada automática</button>}
+@for(a of albums;track a.key){
+  <section [attr.aria-label]="a.label">
+    <h3>{{a.label}}</h3>
+    <input hidden #gallery type="file" multiple accept="image/jpeg,image/png,image/webp" [id]="a.key" (change)="pick(gallery,a.key)">
+    <input hidden #camera type="file" capture="environment" accept="image/jpeg,image/png,image/webp" (change)="pick(camera,a.key)">
+    <button [disabled]="store.busy()" (click)="gallery.click()">+ Añadir fotos</button>
+    <button [disabled]="store.busy()" (click)="camera.click()">Cámara</button>
+    <div class="strip">
+      @for(p of photos(a.key);track p.id){
+        <button (click)="open(p.id)"><img [src]="'/api/images/'+p.id" [alt]="a.label+' '+($index+1)" loading="lazy">
+          {{p.added | date:'dd/MM/yy HH:mm'}} {{p.id===record().cover?' · Portada':''}}</button>
+      }
+    </div>
+  </section>
+}
+@if(store.busy()){<p role="status">Actualizando…</p>}
+@if(failed();as retry){
+  @if(retry.id===record().id){<p role="alert">Quedan {{retry.files.length}} fotos pendientes. Comprueba la conexión y el formato (JPEG, PNG o WebP).</p>
+  <button [disabled]="store.busy()" (click)="upload(retry.id,retry.album,retry.files)">Reintentar</button>}
+}
+<dialog #viewer aria-label="Visor privado" (keydown.arrowleft)="move(-1)" (keydown.arrowright)="move(1)" (close)="selected.set('')">
+  @if(current();as p){
+    <button (click)="viewer.close()">Cerrar</button>
+    <button (click)="zoom.set(!zoom())">{{zoom()?'Reducir':'Ampliar'}}</button>
+    <div class="frame" (touchstart)="touch($event)" (touchend)="swipe($event)">
+      <img [class.zoom]="zoom()" [src]="'/api/images/'+p.id" alt="Fotografía ampliable">
+    </div>
+    @if(photos(p.album).length>1){
+      <button (click)="move(-1)">Anterior</button><button (click)="move(1)">Siguiente</button>
+    }
+    @if(p.album!=='detail'){
+      <button [disabled]="store.busy()" (click)="action(p.id)">Usar como portada</button>
+      @if(p.album!=='reference'){<button [disabled]="store.busy()" (click)="action(p.id,true)">Eliminar foto</button>}
+    }
+  }
+</dialog>

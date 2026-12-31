@@ -1,0 +1,53 @@
+// Tema Material precompilado (carga el juego completo de tokens --mat-sys-*).
+@use '@angular/material/prebuilt-themes/azure-blue.css';
+
+// Paleta del "códice medieval ilustrado" (maqueta 02).
+:root {
+  --codex-sea: #10292a;
+  --codex-sea-2: #264847;
+  --codex-gold: #88662d;
+  --codex-gold-soft: #d3ad65;
+  --codex-paper: #f8f6ef;
+  --codex-paper-2: #edeada;
+  --codex-ink: #20221f;
+  --codex-line: #bcb7a8;
+  --codex-wine: #712237;
+
+  // Ajuste de los tokens de Material 3 al tono mar/ocre del cuaderno.
+  --mat-sys-primary: #28524f;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #d4e8e6;
+  --mat-sys-on-primary-container: #0b2a28;
+  --mat-sys-surface: #f8f6ef;
+  --mat-sys-surface-container-low: #f3f0e7;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--codex-paper);
+  color: var(--codex-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Titulares con la serif del códice.
+h1,
+h2,
+h3,
+.brand {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+a {
+  color: var(--codex-sea);
+}
+
+:focus-visible {
+  outline: 3px solid #075c84;
+  outline-offset: 3px;
+}

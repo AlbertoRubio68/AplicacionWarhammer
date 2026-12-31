@@ -1,0 +1,55 @@
+<a class="back" routerLink="/">← Mi Códice</a>
+@let failed=store.error() && (!store.markOwner() || store.markOwner()===id());
+@if(miniature();as m){
+  <section class="intro">
+    @if(m.reference){<button aria-label="Ampliar referencia" (click)="album.open(m.reference)"><img [src]="'/api/images/'+m.reference" alt="Referencia"></button>}
+    <div>
+      <h1>{{m.name || 'Sin nombre'}}</h1>
+      <div class="row"><span class="state" [class.done]="m.status==='terminado'">{{labels[m.status]}}</span>
+        <span class="cap">{{m.game ? m.game+' · ' : ''}}{{m.guide.count>1?'Unidad de '+m.guide.count:'Miniatura'}}</span></div>
+      <p>{{m.guide.light}}</p><p>{{m.guide.order}}</p>
+      @for(note of m.guide.exceptions;track $index){<p>{{note}}</p>}
+    </div>
+  </section>
+  <h2>Receta de pintura</h2>
+  @if(failed && store.markOwner()){<p role="alert">No se pudo confirmar el cambio. <button (click)="store.refresh()">Volver a consultar</button></p>}
+  @if(zone();as z){
+    <nav class="tools" aria-label="Zonas">
+      @if(zones().length>1){<button #prev aria-label="Zona anterior" [disabled]="position()===0" (blur)="onArrowBlur(prev)" (click)="select(position()-1)">‹</button>}
+      <div class="track">
+        @for(item of zones();track item.key){
+          <button #choice [attr.aria-pressed]="index()===item.index" [attr.aria-label]="item.label"
+            (keydown)="moveFocus($event,$index)" (focus)="reveal(choice)" (click)="select($index); reveal(choice)">{{item.name}} · {{item.complete?'✓ ':''}}{{item.progress}}</button>
+        }
+      </div>
+      @if(zones().length>1){<button #next aria-label="Zona siguiente" [disabled]="position()===zones().length-1" (blur)="onArrowBlur(next)" (click)="select(position()+1)">›</button>}
+    </nav>
+    <div role="status" class="saving"><span [class.sr-only]="!pendingMark()">{{pendingMark()?'Guardando…':announcement()}}</span></div>
+    <section class="sheet" [attr.aria-label]="z.name">
+      @for(s of z.steps;track $index){
+        @let key=index()+'-'+$index;
+        <div class="step">
+          @let pending = pendingMark();
+          <label><input #tick type="checkbox" [attr.aria-label]="z.name+', paso '+($index+1)+', '+s.phase"
+            [attr.aria-disabled]="store.busy()" (click)="!store.busy()"
+            [checked]="pending?.key === key ? pending.checked : !!m.marks[key]"
+            (change)="mark(tick.checked,key)"></label>
+          <strong class="phase">{{s.phase}}</strong>
+          <div class="formula">
+            @for(p of s.parts;track $index){
+              <span>{{ $first?'':'+ ' }}<strong>{{p.drops ? p.drops+(p.drops===1?' gota':' gotas') : 'Sin mezclar'}}</strong>{{p.drops?' de ':' · '}}{{p.name}} <small>{{p.brand}} {{p.range}} {{p.code}}</small></span>
+            }
+            <div>Dilución: {{s.dilution}}</div><div>{{s.how}}</div>
+          </div>
+        </div>
+      }
+      <p>Difuminado: {{z.blend}}</p>
+    </section>
+  } @else {<p>Sin receta disponible.</p>}
+  <section #journal>
+    <h2>Fotos y estado</h2>
+    <button class="primary" [disabled]="store.busy()" (click)="store.change(m.id,'status/'+(m.status==='terminado'?'en_curso':'terminado'))">{{m.status==='terminado'?'Reabrir ficha':'Marcar como terminada'}}</button>
+    <app-album #album [record]="m" />
+  </section>
+} @else {<p role="status">{{store.busy()?'Cargando…':'Ficha no encontrada'}}</p>}
+@if(failed && (!store.markOwner() || !miniature())){<p role="alert">No se pudo confirmar el cambio. <button (click)="store.refresh()">Volver a consultar</button></p>}
